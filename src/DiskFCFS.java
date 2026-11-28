@@ -4,7 +4,6 @@ Algorithm Assigned: Disk Scheduling - First-Come First-Served (FCFS)
 */
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -12,7 +11,7 @@ public class DiskFCFS {
 
     // sample
     private static final int SAMPLE_START_HEAD = 50;
-    private static final int SAMPLE_LAST_CYLINDER = 199;
+    private static final int SAMPLE_DISK_SIZE = 200; // cylinders 0..199
     private static final int[] SAMPLE_QUEUE = {
             82, 170, 43, 140, 24, 16, 190, 75, 55, 100, 10, 35, 125, 65, 180, 5, 90, 150, 30, 110
     };
@@ -21,11 +20,46 @@ public class DiskFCFS {
     private static final int MAX_REQUESTS = 100;
     private static final int MAX_DISK_CYLINDER = 9999;
 
-    static class SeekRun {
-        final List<Integer> visited = new ArrayList<>();
-        final List<Integer> stepCosts = new ArrayList<>();
-        int totalCost = 0;
-        double averageCost = 0;
+    public static class Result {
+        public final List<Integer> seekSequence = new ArrayList<>();
+        public final List<Integer> stepMovements = new ArrayList<>();
+        public int totalHeadMovement = 0;
+        public double averageSeekDistance = 0;
+    }
+
+    public static Result schedule(List<Integer> requests, int initialHead, int diskSize) {
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException("There must be at least one request.");
+        }
+        if (diskSize < 1) {
+            throw new IllegalArgumentException("Disk size must be at least 1.");
+        }
+        if (initialHead < 0 || initialHead >= diskSize) {
+            throw new IllegalArgumentException("Initial head must be from 0 to " + (diskSize - 1) + ".");
+        }
+        for (int cylinder : requests) {
+            if (cylinder < 0 || cylinder >= diskSize) {
+                throw new IllegalArgumentException(
+                        "Request " + cylinder + " is outside 0 to " + (diskSize - 1) + ".");
+            }
+        }
+
+        Result result = new Result();
+        int headNow = initialHead;
+        result.seekSequence.add(headNow);
+
+        for (int target : requests) {
+            int distance = Math.abs(target - headNow);
+
+            result.stepMovements.add(distance);
+            result.seekSequence.add(target);
+            result.totalHeadMovement += distance;
+
+            headNow = target;
+        }
+
+        result.averageSeekDistance = (double) result.totalHeadMovement / requests.size();
+        return result;
     }
 
     public static void main(String[] args) {
@@ -38,11 +72,12 @@ public class DiskFCFS {
 
         List<Integer> queue = new ArrayList<>();
         int startHead;
-        int lastCylinder;
+        int diskSize;
 
         if (mode == 1) {
             int count = readNumberBetween(in, "Number of requests: ", MIN_REQUESTS, MAX_REQUESTS);
-            lastCylinder = readNumberBetween(in, "Highest cylinder number: ", 1, MAX_DISK_CYLINDER);
+            int lastCylinder = readNumberBetween(in, "Highest cylinder number: ", 1, MAX_DISK_CYLINDER);
+            diskSize = lastCylinder + 1;
             startHead = readNumberBetween(in, "Starting head position: ", 0, lastCylinder);
 
             System.out.println("Enter the requests in arrival order:");
@@ -51,66 +86,46 @@ public class DiskFCFS {
             }
         } else {
             startHead = SAMPLE_START_HEAD;
-            lastCylinder = SAMPLE_LAST_CYLINDER;
+            diskSize = SAMPLE_DISK_SIZE;
             for (int cylinder : SAMPLE_QUEUE) {
                 queue.add(cylinder);
             }
             System.out.println("\n--- Sample data loaded ---");
             System.out.println("Requests: " + queue.size());
-            System.out.println("Highest cylinder: " + lastCylinder);
+            System.out.println("Highest cylinder: " + (diskSize - 1));
             System.out.println("Starting head: " + startHead);
             System.out.println("Queue: " + queue);
         }
 
-        SeekRun run = serveInArrivalOrder(queue, startHead);
+        // instantiate
+        Result r = schedule(queue, startHead, diskSize);
 
-        printReport(run);
-        printPath(run, lastCylinder);
+        // results
+        printReport(r);
+        printPath(r, diskSize - 1);
         in.close();
     }
 
-    // The FCFS algorithm itself: no sorting, just visit each request in the order it arrived.
-    // A duplicate request is at the same cylinder as the head, so it costs 0.
-    static SeekRun serveInArrivalOrder(List<Integer> queue, int startHead) {
-        SeekRun run = new SeekRun();
-        int headNow = startHead;
-        run.visited.add(headNow);
-
-        for (int target : queue) {
-            int distance = Math.abs(target - headNow);
-
-            run.stepCosts.add(distance);
-            run.visited.add(target);
-            run.totalCost += distance;
-
-            headNow = target;
-        }
-
-        run.averageCost = (double) run.totalCost / queue.size();
-        return run;
-    }
-
-    static void printReport(SeekRun run) {
+    static void printReport(Result r) {
         System.out.println("\n=== RESULT ===");
-        System.out.println("Order of service: " + run.visited);
+        System.out.println("Seek sequence: " + r.seekSequence);
 
         System.out.println("\nMovement per step:");
-        for (int i = 0; i < run.stepCosts.size(); i++) {
-            System.out.println("  " + run.visited.get(i) + " -> " + run.visited.get(i + 1)
-                    + " : " + run.stepCosts.get(i));
+        for (int i = 0; i < r.stepMovements.size(); i++) {
+            System.out.println("  " + r.seekSequence.get(i) + " -> " + r.seekSequence.get(i + 1)
+                    + " : " + r.stepMovements.get(i));
         }
 
-        System.out.println("\nTotal head movement: " + run.totalCost);
-        System.out.printf("Average seek distance: %.2f%n", run.averageCost);
+        System.out.println("\nTotal head movement: " + r.totalHeadMovement);
+        System.out.printf("Average seek distance: %.2f%n", r.averageSeekDistance);
     }
 
-    // Text graph: each step is one row, the * is placed according to the cylinder number.
-    static void printPath(SeekRun run, int lastCylinder) {
+    static void printPath(Result r, int lastCylinder) {
         int cylindersPerColumn = Math.max(5, (lastCylinder + 39) / 40);
 
         System.out.println("\n=== HEAD PATH ===");
-        for (int step = 0; step < run.visited.size(); step++) {
-            int cylinder = run.visited.get(step);
+        for (int step = 0; step < r.seekSequence.size(); step++) {
+            int cylinder = r.seekSequence.get(step);
             String padding = " ".repeat(cylinder / cylindersPerColumn);
             System.out.println("Step " + step + " |" + padding + "* " + cylinder);
         }

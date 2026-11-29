@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane styleClass="menu-root"
+            stylesheets="@menu.css"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.osalternativeassessment.CPURoundRobin">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="screen-top">
+            <Label text="CPU Round Robin" styleClass="title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Back to Menu" onAction="#onBackToMenu" styleClass="secondary-button"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox spacing="12.0" styleClass="rr-content">
+            <VBox spacing="8.0" styleClass="section-card" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <Label text="Process Table" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Edit process ID, arrival time, or burst time directly in the table."
+                           styleClass="helper-text"/>
+                </HBox>
+                <TableView fx:id="processTable" editable="true" minHeight="80.0" prefHeight="130.0"
+                           VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <VBox spacing="8.0" styleClass="section-card" minHeight="225.0" prefHeight="270.0">
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <Label text="Gantt Chart" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="ganttMessage" styleClass="helper-text"/>
+                </HBox>
+                <ScrollPane fx:id="ganttScroll" fitToHeight="true" fitToWidth="false"
+                            hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
+                            styleClass="gantt-scroll" minHeight="145.0" prefHeight="180.0">
+                    <content>
+                        <HBox fx:id="ganttContainer" alignment="CENTER_LEFT" spacing="8.0"
+                              minHeight="108.0" styleClass="gantt-row"/>
+                    </content>
+                </ScrollPane>
+                <Label fx:id="summaryLabel" styleClass="metric-summary" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="10.0" styleClass="section-card">
+                <Label text="Add Process" styleClass="section-title"/>
+                <GridPane hgap="12.0" vgap="7.0">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="20.0"/>
+                        <ColumnConstraints percentWidth="20.0"/>
+                        <ColumnConstraints percentWidth="20.0"/>
+                        <ColumnConstraints percentWidth="20.0"/>
+                        <ColumnConstraints percentWidth="20.0"/>
+                    </columnConstraints>
+                    <Label text="Process ID" styleClass="field-label"
+                           GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Arrival Time" styleClass="field-label"
+                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Label text="Burst Time" styleClass="field-label"
+                           GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                    <Label text="Time Quantum" styleClass="field-label"
+                           GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                    <TextField fx:id="processIdField" text="P1"
+                               GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <TextField fx:id="arrivalTimeField" text="0"
+                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <TextField fx:id="burstTimeField" text="1"
+                               GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                    <TextField fx:id="quantumField" text="2"
+                               GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    <Button text="Add Process" onAction="#onAddProcess" styleClass="algorithm-button"
+                            GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                </GridPane>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Button text="Load Sample" onAction="#onLoadSample" styleClass="secondary-button"/>
+                    <Button text="Remove Selected" onAction="#onRemoveSelected" styleClass="secondary-button"/>
+                    <Button text="Clear All" onAction="#onClearAll" styleClass="secondary-button"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Run" onAction="#onRun" styleClass="run-button"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

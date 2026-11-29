@@ -11,3 +11,6 @@ Members:
 1. Download [`app.zip` from the latest GitHub Release](https://github.com/Reshha/os-alternative-assessment/releases/latest/download/app.zip).
 2. Extract the ZIP file.
 3. On Windows, run `bin/app.bat` from the extracted folder.
+
+## Note!!!
+Since javafx is removed by Oracle starting java 11, the team works around to deliver somewhat similar to jar file.

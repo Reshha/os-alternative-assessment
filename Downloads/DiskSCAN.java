@@ -15,7 +15,7 @@
 //         System.out.println("[1] Manual Input");
 //         System.out.println("[2] Use Example Set");
 
-//         int choice = getValidRange(input, "Choose an option: ", 1, 2);
+//         int choice = getRange(input, "Choose an option: ", 1, 2);
 
 //         int n;
 //         int maxCylinder;
@@ -26,7 +26,7 @@
 //         if (choice == 1) {
 
 // //current min request is 20
-//         n = getValidRange(input,"Enter number of requests: ", 20, 100);
+//         n = getRange(input,"Enter number of requests: ", 20, 100);
 
 //         if (n < 1) {
 //             System.out.println("Invalid number of requests.");
@@ -35,12 +35,12 @@
 
 //         requests = new int[n];
 
-//         maxCylinder = getValidRange(input, "Enter maximum cylinder: ", 1, 199);
+//         maxCylinder = getRange(input, "Enter maximum cylinder: ", 1, 199);
 
-//         head = getValidRange(input, "Enter initial head position: ", 0, maxCylinder);
+//         head = getRange(input, "Enter initial head position: ", 0, maxCylinder);
 
 //         System.out.println("Enter request queue:");
-//         for (int i = 0; i < n; i++) { requests[i] = getValidRange(input, "Enter request " + (i + 1) + ": ", 0, maxCylinder);}
+//         for (int i = 0; i < n; i++) { requests[i] = getRange(input, "Enter request " + (i + 1) + ": ", 0, maxCylinder);}
 
 //         direction = getDirection(input);
 
@@ -227,7 +227,7 @@
 //         }
 //     }
 
-//     public static int getValidRange(Scanner input, String message, int min, int max) {
+//     public static int getRange(Scanner input, String message, int min, int max) {
 //             while (true) {
 
 //                 int number = getInteger(input, message);
@@ -294,8 +294,7 @@ public class DiskSCAN {
     private static final String SAMPLE_DIRECTION = "UP";
 
     private static final int[] SAMPLE_QUEUE = {
-        82, 170, 43, 140, 24, 16, 190, 75, 55, 100,
-        10, 35, 125, 65, 180, 5, 90, 150, 30, 110
+        82, 170, 43, 140, 24, 16, 190, 75, 55, 100, 10, 35, 125, 65, 180, 5, 90, 150, 30, 110
     };
 
     // result
@@ -317,11 +316,9 @@ public class DiskSCAN {
         Arrays.sort(requests);
 
         Result result = new Result();
-
         int currentHead = head;
 
         result.sequence.add(head);
-
 
         // scan UP
         if (direction.equals("UP")) {
@@ -389,7 +386,6 @@ public class DiskSCAN {
 
                 result.movements.add(movement);
                 result.totalMovement += movement;
-
                 currentHead = 0;
                 result.sequence.add(0);
             }
@@ -403,7 +399,6 @@ public class DiskSCAN {
 
                     result.movements.add(movement);
                     result.totalMovement += movement;
-
                     currentHead = request;
                     result.sequence.add(request);
                 }
@@ -426,7 +421,7 @@ public class DiskSCAN {
         System.out.println("1 - Enter my own values");
         System.out.println("2 - Load sample data");
 
-        int choice = getValidRange(input, "Select: ", 1, 2);
+        int choice = getRange(input, "Select: ", 1, 2);
 
         int n;
         int maxCylinder;
@@ -438,18 +433,17 @@ public class DiskSCAN {
         // manual
         if (choice == 1) {
 
-            n = getValidRange(input, "Number of requests: ", 20, 100);
-            maxCylinder = getValidRange( input, "Highest cylinder number: ", 1, 199);
-            head = getValidRange(input, "Starting head position: ", 0, maxCylinder);
+            n = getRange(input, "Number of requests: ", 20, 100);
+            maxCylinder = getRange( input, "Highest cylinder number: ", 1, 199);
+            head = getRange(input, "Starting head position: ", 0, maxCylinder);
             requests = new int[n];
 
             System.out.println("\nEnter the requests:");
 
             for (int i = 0; i < n; i++) {
 
-                requests[i] = getValidRange(
-                    input, "Request " + (i + 1) + ": ",
-                    0, maxCylinder
+                requests[i] = getRange(
+                    input, "Request " + (i + 1) + ": ", 0, maxCylinder
                 );
             }
 
@@ -464,7 +458,7 @@ public class DiskSCAN {
             direction = SAMPLE_DIRECTION;
             requests = SAMPLE_QUEUE.clone();
 
-            System.out.println("\n--- Sample data loaded ---");
+            System.out.println("\n= Sample data set results =");
             System.out.println("Number of requests: " + n);
             System.out.println("Maximum cylinder: " + maxCylinder);
             System.out.println("Initial head: " + head);
@@ -501,16 +495,13 @@ public class DiskSCAN {
 
         System.out.println("\nTotal Head Movement: " + result.totalMovement);
 
-        System.out.printf(
-            "Average Seek Distance: %.2f%n",
-            result.averageSeek
-        );
+        System.out.printf("Average Seek Distance: %.2f%n", result.averageSeek);
     }
 
 
     // graph display
     static void displayGraph(ArrayList<Integer> sequence) {
-        System.out.println("\n=== HEAD MOVEMENT GRAPH ===");
+        System.out.println("\n= HEAD MOVEMENT GRAPH =");
         for (int i = 0; i < sequence.size(); i++) {
             System.out.print("Step " + i + " | ");
 
@@ -523,7 +514,7 @@ public class DiskSCAN {
     }
 
 
-    // INTEGER INPUT VALIDATION
+    // int validation
     public static int getInteger(Scanner input, String message) {
 
         while (true) {
@@ -534,14 +525,14 @@ public class DiskSCAN {
                 return input.nextInt();
             }
 
-            System.out.println("Invalid input! Please enter an integer.");
+            System.out.println("Invalid input! Enter an integer.");
             input.next();
         }
     }
 
 
     // range validation
-    public static int getValidRange(
+    public static int getRange(
             Scanner input, String message, int min, int max) {
 
         while (true) {
@@ -570,7 +561,7 @@ public class DiskSCAN {
                 return direction;
             }
 
-            System.out.println("Invalid direction! Enter UP or DOWN.");
+            System.out.println("Invalid input! Enter 'UP' or 'DOWN'.");
         }
     }
 }
